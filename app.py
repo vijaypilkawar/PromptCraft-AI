@@ -602,5 +602,64 @@ st.caption(
     "credentialing or insurance network participation."
 )
 
+# SSN FORMAT CHECKER
+
+import re
+
+st.divider()
+st.header("🔐 US SSN Format Checker")
+
+st.write(
+    "Check whether a number follows the basic "
+    "US Social Security Number format."
+)
+
+st.warning(
+    "Privacy notice: Do not enter a real SSN. "
+    "Use fictional test values only. This tool "
+    "checks formatting, not identity or authenticity."
+)
+
+with st.form("ssn_format_form"):
+
+    ssn = st.text_input(
+        "Enter a fictional test number",
+        placeholder="Example: 000-12-3456",
+        max_chars=11,
+        type="password"
+    )
+
+    check_ssn = st.form_submit_button(
+        "Check Format"
+    )
+
+if check_ssn:
+
+    if re.fullmatch(r"\d{9}", ssn) or re.fullmatch(
+        r"\d{3}-\d{2}-\d{4}", ssn
+    ):
+
+        st.success("Basic format accepted!")
+
+        st.write(
+            "The input follows the 9-digit SSN format."
+        )
+
+    else:
+
+        st.error("Incorrect format.")
+
+        st.write(
+            "Expected format: 123-45-6789 "
+            "or 123456789."
+        )
+
+    st.caption(
+        "Format checking only. This tool does not "
+        "verify whether an SSN is issued, active, "
+        "or belongs to any individual."
+    )
+
+
 
 
