@@ -20,5 +20,3 @@ Original file is located at
 # 
 # if name:
 #     st.success(f"Hello {name}! Your AI agent is working.")
-
-!pip install streamlit
