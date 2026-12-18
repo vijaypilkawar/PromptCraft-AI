@@ -21,6 +21,4 @@ Original file is located at
 # if name:
 #     st.success(f"Hello {name}! Your AI agent is working.")
 
-!streamlit run app.py & npx localtunnel --port 8501
-
 !pip install streamlit
