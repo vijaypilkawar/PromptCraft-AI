@@ -735,7 +735,7 @@ st.write(
 )
 
 try:
-    api_key = st.secrets["your api key"]
+    api_key = st.secrets["GEMINI_API_KEY"]
 
     email_client = genai.Client(
         api_key=api_key
