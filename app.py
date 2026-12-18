@@ -737,7 +737,13 @@ st.write(
 try:
     api_key = st.secrets["GEMINI_API_KEY"]
 
-    email_client = genai.Client(api_key=api_key)
+    email_client = genai.Client(
+        api_key=api_key
+    )
+
+except Exception as error:
+    st.error("Gemini connection failed")
+    st.code(str(error))
 
     with st.container(border=True):
 
@@ -820,10 +826,15 @@ try:
                     height=300
                 )
 
+
 except Exception as error:
 
-    st.error(
-        "Email Writer could not start. "
-        "Please check your Gemini API configuration."
+    st.error("Actual Gemini Error:")
+
+    st.code(str(error))
+
+    st.info(
+        "Check API key, model availability "
+        "and Google AI Studio permissions."
     )
 
