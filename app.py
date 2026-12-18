@@ -625,12 +625,17 @@ with st.container(border=True):
 
     st.subheader("Enter Test Number")
 
-    ssn_input = st.text_input(
-        "Social Security Number",
-        placeholder="Example: 000-12-3456",
-        max_chars=11,
-        type="password"
-    )
+ssn_input = st.text_input(
+    "Enter 9-digit test number",
+    placeholder="123456789",
+    max_chars=9,
+    type="password"
+)
+
+# Allow digits only
+ssn_input = "".join(
+    digit for digit in ssn_input if digit.isdigit()
+)
 
     check_button = st.button(
         "🔍 Check SSN Format",
