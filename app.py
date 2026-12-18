@@ -602,64 +602,125 @@ st.caption(
     "credentialing or insurance network participation."
 )
 
-# SSN FORMAT CHECKER
+
+# PROFESSIONAL SSN FORMAT VALIDATOR
 
 import re
 
 st.divider()
-st.header("🔐 US SSN Format Checker")
+
+st.header("🔐 SSN Format Validator")
 
 st.write(
-    "Check whether a number follows the basic "
-    "US Social Security Number format."
+    "Check the basic formatting of a US Social Security Number."
 )
 
-st.warning(
-    "Privacy notice: Do not enter a real SSN. "
-    "Use fictional test values only. This tool "
-    "checks formatting, not identity or authenticity."
+st.info(
+    "Privacy first: Use fictional test numbers only. "
+    "This tool does not verify identity, SSN issuance "
+    "or database records."
 )
 
-with st.form("ssn_format_form"):
+with st.container(border=True):
 
-    ssn = st.text_input(
-        "Enter a fictional test number",
+    st.subheader("Enter Test Number")
+
+    ssn_input = st.text_input(
+        "Social Security Number",
         placeholder="Example: 000-12-3456",
         max_chars=11,
         type="password"
     )
 
-    check_ssn = st.form_submit_button(
-        "Check Format"
+    check_button = st.button(
+        "🔍 Check SSN Format",
+        use_container_width=True
     )
 
-if check_ssn:
+if check_button:
 
-    if re.fullmatch(r"\d{9}", ssn) or re.fullmatch(
-        r"\d{3}-\d{2}-\d{4}", ssn
-    ):
+    if not ssn_input.strip():
 
-        st.success("Basic format accepted!")
-
-        st.write(
-            "The input follows the 9-digit SSN format."
-        )
+        st.warning("Please enter a test number.")
 
     else:
 
-        st.error("Incorrect format.")
-
-        st.write(
-            "Expected format: 123-45-6789 "
-            "or 123456789."
+        # Accept only the standard 3-2-4 format
+        format_valid = bool(
+            re.fullmatch(
+                r"\d{3}-\d{2}-\d{4}",
+                ssn_input.strip()
+            )
         )
 
-    st.caption(
-        "Format checking only. This tool does not "
-        "verify whether an SSN is issued, active, "
-        "or belongs to any individual."
-    )
+        if format_valid:
 
+            area = int(ssn_input[:3])
+            group = int(ssn_input[4:6])
+            serial = int(ssn_input[7:11])
 
+            # Basic structural checks only
+            area_valid = (
+                area != 0
+                and area != 666
+                and area < 900
+            )
 
+            group_valid = group != 0
+            serial_valid = serial != 0
 
+            st.subheader("Validation Results")
+
+            checks = [
+                ("Number Format", format_valid),
+                ("Area Number Structure", area_valid),
+                ("Group Number Structure", group_valid),
+                ("Serial Number Structure", serial_valid)
+            ]
+
+            for label, passed in checks:
+
+                if passed:
+                    st.success(f"✓ {label}: Passed")
+                else:
+                    st.error(f"✗ {label}: Failed")
+
+            if all(passed for _, passed in checks):
+
+                st.success("Basic format checks passed.")
+
+            else:
+
+                st.warning(
+                    "The number failed one or more "
+                    "basic structural checks."
+                )
+
+        else:
+
+            st.error("Incorrect SSN format.")
+
+            st.write(
+                "Expected format: AAA-GG-SSSS "
+                "(9 digits with hyphens)."
+            )
+
+        st.caption(
+            "Area, group and serial checks are simplified "
+            "structural checks, not official SSA validation. "
+            "No database lookup or identity verification "
+            "is performed."
+        )
+
+st.divider()
+
+st.markdown(
+    """
+    **Important Privacy Notice**
+
+    - Do not enter real Social Security Numbers.
+    - Use fictional test values only.
+    - No SSN database is searched.
+    - This tool cannot confirm whether a number was issued.
+    """
+)
