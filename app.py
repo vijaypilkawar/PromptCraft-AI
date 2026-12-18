@@ -249,3 +249,114 @@ elif color_tool == "Color Palette Generator":
                 "Copy",
                 key="copy_" + color
             )
+            
+# PERSONALITY TEST SECTION
+
+st.divider()
+st.header("🧠 Personality Test Center")
+
+st.write(
+    "Discover your fun personality style "
+    "through a few simple questions!"
+)
+
+personality_questions = [
+    {
+        "question": "What do you enjoy most?",
+        "options": {
+            "Exploring new ideas": "Explorer",
+            "Helping other people": "Helper",
+            "Planning and organizing": "Planner",
+            "Creating something new": "Creator"
+        }
+    },
+    {
+        "question": "How do you spend your free time?",
+        "options": {
+            "Learning something new": "Explorer",
+            "Spending time with friends": "Helper",
+            "Organizing my goals": "Planner",
+            "Making art or content": "Creator"
+        }
+    },
+    {
+        "question": "Which describes you best?",
+        "options": {
+            "Curious and adventurous": "Explorer",
+            "Kind and supportive": "Helper",
+            "Focused and organized": "Planner",
+            "Imaginative and creative": "Creator"
+        }
+    },
+    {
+        "question": "What motivates you?",
+        "options": {
+            "Discovering new things": "Explorer",
+            "Making people happy": "Helper",
+            "Achieving my goals": "Planner",
+            "Expressing my ideas": "Creator"
+        }
+    },
+    {
+        "question": "Choose your ideal activity:",
+        "options": {
+            "Travel and exploration": "Explorer",
+            "Community volunteering": "Helper",
+            "Building a business plan": "Planner",
+            "Designing something unique": "Creator"
+        }
+    }
+]
+
+with st.form("personality_form"):
+
+    answers = []
+
+    for index, question in enumerate(personality_questions):
+
+        answer = st.radio(
+            question["question"],
+            list(question["options"].keys()),
+            key=f"personality_{index}"
+        )
+
+        answers.append(
+            question["options"][answer]
+        )
+
+    submitted = st.form_submit_button(
+        "Discover My Personality"
+    )
+
+if submitted:
+
+    scores = {
+        "Explorer": 0,
+        "Helper": 0,
+        "Planner": 0,
+        "Creator": 0
+    }
+
+    for answer in answers:
+        scores[answer] += 1
+
+    result = max(scores, key=scores.get)
+
+    descriptions = {
+        "Explorer": "You enjoy learning, discovering and trying new experiences.",
+        "Helper": "You enjoy supporting others and building positive relationships.",
+        "Planner": "You appreciate structure, goals and organized thinking.",
+        "Creator": "You enjoy imagination, originality and creative expression."
+    }
+
+    st.success("Your Personality Result!")
+
+    st.subheader("✨ " + result)
+
+    st.write(descriptions[result])
+
+    st.caption(
+        "This is an entertainment quiz, not a "
+        "scientifically validated personality assessment."
+    )
+
