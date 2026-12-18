@@ -203,55 +203,49 @@ if color_tool == "Color Picker":
     if st.button("Copy HEX Code"):
         st.code(selected_color)
 
+
 elif color_tool == "Color Palette Generator":
 
     import random
 
-    st.subheader("Generate a Color Palette")
+    st.subheader("🎨 Professional Color Palette Generator")
 
-    if st.button("Generate Palette"):
+    st.write("Generate beautiful color combinations.")
 
-        palette = [
+    if "palette" not in st.session_state:
+        st.session_state.palette = [
             "#{:06X}".format(random.randint(0, 0xFFFFFF))
             for _ in range(5)
         ]
 
-        columns = st.columns(5)
+    if st.button("🎨 Generate New Palette"):
 
-        for col, color in zip(columns, palette):
+        st.session_state.palette = [
+            "#{:06X}".format(random.randint(0, 0xFFFFFF))
+            for _ in range(5)
+        ]
 
-            with col:
-                st.markdown(
-                    f"<div style='background:{color};"
-                    "height:90px;border-radius:10px;'></div>",
-                    unsafe_allow_html=True
-                )
+    columns = st.columns(5)
 
-                st.code(color)
+    for col, color in zip(columns, st.session_state.palette):
 
-elif color_tool == "HEX to RGB Converter":
+        with col:
 
-    st.subheader("HEX to RGB Converter")
+            st.markdown(
+                f"""
+                <div style="
+                    background:{color};
+                    height:100px;
+                    border-radius:12px;
+                    border:1px solid #ddd;
+                "></div>
+                """,
+                unsafe_allow_html=True
+            )
 
-    hex_color = st.text_input(
-        "Enter HEX color",
-        "#2563EB"
-    )
+            st.code(color)
 
-    if st.button("Convert Color"):
-
-        try:
-            value = hex_color.strip().lstrip("#")
-
-            if len(value) != 6:
-                raise ValueError("Invalid HEX length")
-
-            r = int(value[0:2], 16)
-            g = int(value[2:4], 16)
-            b = int(value[4:6], 16)
-
-            st.success(f"RGB: ({r}, {g}, {b})")
-
-        except ValueError:
-            st.error("Please enter a valid 6-digit HEX code.")
-
+            st.button(
+                "Copy",
+                key="copy_" + color
+            )
