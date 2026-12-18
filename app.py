@@ -761,3 +761,64 @@ details = st.text_area(
 )
 
 generate = st.button("✨ Generate Email")
+
+if generate:
+
+    if not recipient.strip() or not details.strip():
+
+        st.warning("Please enter recipient and email details.")
+
+    else:
+
+        try:
+            api_key = st.secrets["GEMINI_API_KEY"]
+
+            email_client = genai.Client(
+                api_key=api_key
+            )
+
+            prompt = f"""
+            You are a professional email writing assistant.
+
+            Write a complete professional email.
+
+            Email Type: {email_type}
+            Tone: {tone}
+            Recipient: {recipient}
+            Subject: {subject}
+
+            User Details:
+            {details}
+
+            Requirements:
+            - Write a suitable subject line.
+            - Include a professional greeting.
+            - Write a clear email body.
+            - Include a suitable closing.
+            - Do not invent personal information.
+            """
+
+            with st.spinner("Writing your email..."):
+
+                response = email_client.models.generate_content(
+                    model="gemini-3.5-flash-lite",
+                    contents=prompt
+                )
+
+            if response.text:
+                st.success("Email generated successfully!")
+
+                st.text_area(
+                    "Your Generated Email",
+                    value=response.text,
+                    height=350
+                )
+
+            else:
+                st.warning("AI did not return an email. Try again.")
+
+        except Exception as error:
+
+            st.error("Email generation failed.")
+            st.code(str(error))
+
