@@ -621,28 +621,22 @@ st.info(
     "or database records."
 )
 
+
 with st.container(border=True):
 
     st.subheader("Enter Test Number")
 
-ssn_input = st.text_input(
-    "Enter 9-digit test number",
-    placeholder="123456789",
-    max_chars=9,
-    type="password"
-)
-
-# Allow digits only
-ssn_input = "".join(
-    digit for digit in ssn_input if digit.isdigit()
-)
+    ssn_input = st.text_input(
+        "Enter 9-digit test number",
+        placeholder="123456789",
+        max_chars=9,
+        type="password"
+    )
 
     check_button = st.button(
         "🔍 Check SSN Format",
         use_container_width=True
     )
-
-if check_button:
 
     if not ssn_input.strip():
 
