@@ -734,107 +734,30 @@ st.write(
     "with the help of AI."
 )
 
-try:
-    api_key = st.secrets["GEMINI_API_KEY"]
+st.subheader("Create Your Email")
 
-    email_client = genai.Client(
-        api_key=api_key
-    )
+email_type = st.selectbox(
+    "Choose Email Type",
+    [
+        "Job Application",
+        "Business Email",
+        "Follow-up Email",
+        "Thank You Email",
+        "General Email"
+    ]
+)
 
-except Exception as error:
-    st.error("Gemini connection failed")
-    st.code(str(error))
+tone = st.selectbox(
+    "Choose Email Tone",
+    ["Professional", "Friendly", "Formal", "Confident"]
+)
 
-    with st.container(border=True):
+recipient = st.text_input("Who is this email for?")
 
-        email_type = st.selectbox(
-            "Choose Email Type",
-            [
-                "Job Application",
-                "Business Email",
-                "Follow-up Email",
-                "Thank You Email",
-                "General Professional Email"
-            ]
-        )
+subject = st.text_input("Email Subject")
 
-        tone = st.selectbox(
-            "Choose Email Tone",
-            [
-                "Professional",
-                "Friendly",
-                "Formal",
-                "Confident"
-            ]
-        )
+details = st.text_area(
+    "What do you want to communicate?"
+)
 
-        recipient = st.text_input(
-            "Who is this email for?"
-        )
-
-        subject = st.text_input(
-            "Email purpose or subject"
-        )
-
-        details = st.text_area(
-            "What do you want to communicate?",
-            placeholder="Write your main points here..."
-        )
-
-        generate_email = st.button(
-            "✨ Generate Email",
-            use_container_width=True
-        )
-
-    if generate_email:
-
-        if not details.strip() or not recipient.strip():
-
-            st.warning(
-                "Please enter the recipient and email details."
-            )
-
-        else:
-
-            instructions = f"""
-            You are a professional email writing assistant.
-
-            Email type: {email_type}
-            Tone: {tone}
-            Recipient: {recipient}
-            Subject: {subject}
-
-            Main details:
-            {details}
-
-            Write a clear, polished and professional email.
-            Include a suitable subject line and greeting.
-            Do not invent facts or commitments.
-            """
-
-            with st.spinner("Writing your email..."):
-
-                response = email_client.models.generate_content(
-                    model="gemini-3.5-flash-lite",
-                    contents=instructions
-                )
-
-                st.subheader("Your Generated Email")
-                st.text_area(
-                    "Email Draft",
-                    value=response.text,
-                    height=300
-                )
-
-
-except Exception as error:
-
-    st.error("Actual Gemini Error:")
-
-    st.code(str(error))
-
-    st.info(
-        "Check API key, model availability "
-        "and Google AI Studio permissions."
-    )
-
+generate = st.button("✨ Generate Email")
