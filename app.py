@@ -359,4 +359,62 @@ if submitted:
         "This is an entertainment quiz, not a "
         "scientifically validated personality assessment."
     )
+    
+# COLOR PERSONALITY QUIZ
+
+st.divider()
+st.header("🌈 Color Personality Quiz")
+
+st.write(
+    "Choose your favourite color and discover "
+    "a fun personality interpretation!"
+)
+
+color_profiles = {
+    "🔴 Red": (
+        "Passionate & Energetic",
+        "You enjoy excitement, bold ideas and taking initiative."
+    ),
+    "🔵 Blue": (
+        "Calm & Thoughtful",
+        "You appreciate peace, trust and meaningful connections."
+    ),
+    "🟢 Green": (
+        "Balanced & Caring",
+        "You value growth, harmony and a connection with nature."
+    ),
+    "🟡 Yellow": (
+        "Optimistic & Cheerful",
+        "You enjoy positivity, fun and exploring new possibilities."
+    ),
+    "🟣 Purple": (
+        "Imaginative & Unique",
+        "You appreciate creativity, originality and self-expression."
+    ),
+    "🟠 Orange": (
+        "Adventurous & Social",
+        "You enjoy new experiences, activity and social connections."
+    )
+}
+
+selected = st.radio(
+    "Choose your favourite color:",
+    list(color_profiles.keys())
+)
+
+if st.button("Discover My Color Personality"):
+
+    title, description = color_profiles[selected]
+
+    st.success("Your Color Personality Result!")
+
+    st.subheader(title)
+
+    st.write(description)
+
+    st.caption(
+        "For entertainment only. Color preferences "
+        "cannot scientifically determine personality."
+    )
+
 
