@@ -38,7 +38,7 @@ if st.button("Generate"):
         with st.spinner("AI is thinking..."):
             try:
                 response = client.models.generate_content(
-                    model="gemini-3.5-flash-lite",",
+                    model="gemini-3.5-flash-lite",
                     contents=instructions[task] + "\n\n" + user_input
                 )
                 st.subheader("Your Result")
