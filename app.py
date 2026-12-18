@@ -166,3 +166,92 @@ st.markdown(
     """,
     unsafe_allow_html=True
 )
+
+# COLOR TOOLS SECTION
+
+st.divider()
+st.header("🎨 Color Tools")
+
+color_tool = st.selectbox(
+    "Select a Color Tool",
+    [
+        "Color Picker",
+        "Color Palette Generator",
+        "HEX to RGB Converter"
+    ]
+)
+
+if color_tool == "Color Picker":
+
+    st.subheader("Choose Your Favourite Color")
+
+    selected_color = st.color_picker(
+        "Pick a color",
+        "#2563EB"
+    )
+
+    st.markdown(
+        f"<div style='background:{selected_color};"
+        "height:100px;border-radius:12px;'></div>",
+        unsafe_allow_html=True
+    )
+
+    st.write("HEX Code:", selected_color)
+
+    st.code(selected_color)
+
+    if st.button("Copy HEX Code"):
+        st.code(selected_color)
+
+elif color_tool == "Color Palette Generator":
+
+    import random
+
+    st.subheader("Generate a Color Palette")
+
+    if st.button("Generate Palette"):
+
+        palette = [
+            "#{:06X}".format(random.randint(0, 0xFFFFFF))
+            for _ in range(5)
+        ]
+
+        columns = st.columns(5)
+
+        for col, color in zip(columns, palette):
+
+            with col:
+                st.markdown(
+                    f"<div style='background:{color};"
+                    "height:90px;border-radius:10px;'></div>",
+                    unsafe_allow_html=True
+                )
+
+                st.code(color)
+
+elif color_tool == "HEX to RGB Converter":
+
+    st.subheader("HEX to RGB Converter")
+
+    hex_color = st.text_input(
+        "Enter HEX color",
+        "#2563EB"
+    )
+
+    if st.button("Convert Color"):
+
+        try:
+            value = hex_color.strip().lstrip("#")
+
+            if len(value) != 6:
+                raise ValueError("Invalid HEX length")
+
+            r = int(value[0:2], 16)
+            g = int(value[2:4], 16)
+            b = int(value[4:6], 16)
+
+            st.success(f"RGB: ({r}, {g}, {b})")
+
+        except ValueError:
+            st.error("Please enter a valid 6-digit HEX code.")
+
