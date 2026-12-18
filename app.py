@@ -416,5 +416,191 @@ if st.button("Discover My Color Personality"):
         "For entertainment only. Color preferences "
         "cannot scientifically determine personality."
     )
+    
+# NPI LOOKUP TOOL
+
+import requests
+
+st.divider()
+st.header("🏥 US Healthcare NPI Lookup")
+
+st.write(
+    "Search public US healthcare provider records "
+    "using the official CMS NPI Registry."
+)
+
+with st.form("npi_search_form"):
+
+    search_type = st.radio(
+        "Search by",
+        ["Provider Name", "NPI Number"],
+        horizontal=True
+    )
+
+    if search_type == "Provider Name":
+
+        first_name = st.text_input("First Name")
+        last_name = st.text_input("Last Name")
+        state = st.text_input(
+            "State abbreviation (optional)",
+            placeholder="Example: CA, NY, TX"
+        )
+
+    else:
+        npi_number = st.text_input(
+            "Enter 10-digit NPI Number"
+        )
+
+    search_button = st.form_submit_button(
+        "🔍 Search NPI Registry"
+    )
+
+if search_button:
+
+    params = {
+        "version": "2.1",
+        "limit": 10
+    }
+
+    if search_type == "Provider Name":
+
+        if not first_name.strip() or not last_name.strip():
+            st.warning("Please enter first name and last name.")
+
+        else:
+            params["first_name"] = first_name.strip()
+            params["last_name"] = last_name.strip()
+
+            if state.strip():
+                params["state"] = state.strip().upper()
+
+    else:
+
+        number = npi_number.strip()
+
+        if not number.isdigit() or len(number) != 10:
+            st.warning("Please enter a valid 10-digit NPI number.")
+
+        else:
+            params["number"] = number
+
+    should_search = (
+        search_type == "NPI Number"
+        and npi_number.strip().isdigit()
+        and len(npi_number.strip()) == 10
+    ) or (
+        search_type == "Provider Name"
+        and first_name.strip()
+        and last_name.strip()
+    )
+
+    if should_search:
+
+        with st.spinner("Searching official NPI records..."):
+
+            try:
+                response = requests.get(
+                    "https://npiregistry.cms.hhs.gov/api/",
+                    params=params,
+                    timeout=20
+                )
+
+                response.raise_for_status()
+                data = response.json()
+
+                results = data.get("results", [])
+
+                if results:
+
+                    st.success(
+                        f"Found {len(results)} matching records."
+                    )
+
+                    for item in results:
+
+                        basic = item.get("basic", {})
+                        number = item.get("number", "N/A")
+
+                        provider_name = (
+                            basic.get("name")
+                            or (
+                                str(basic.get("first_name", ""))
+                                + " "
+                                + str(basic.get("last_name", ""))
+                            ).strip()
+                            or "Name not available"
+                        )
+
+                        taxonomies = item.get("taxonomies", [])
+                        addresses = item.get("addresses", [])
+
+                        with st.expander(
+                            f"{provider_name} | NPI: {number}"
+                        ):
+
+                            st.write("**Provider:**", provider_name)
+                            st.write("**NPI Number:**", number)
+                            st.write(
+                                "**Provider Type:**",
+                                item.get("enumeration_type", "N/A")
+                            )
+
+                            if basic.get("credential"):
+                                st.write(
+                                    "**Credential:**",
+                                    basic.get("credential")
+                                )
+
+                            if taxonomies:
+                                st.write("**Specialties:**")
+
+                                for taxonomy in taxonomies:
+                                    st.write(
+                                        "- " + taxonomy.get(
+                                            "desc", "Not available"
+                                        )
+                                    )
+
+                            if addresses:
+                                st.write("**Addresses:**")
+
+                                for address in addresses:
+
+                                    st.write(
+                                        address.get("address_1", "")
+                                    )
+
+                                    st.write(
+                                        address.get("city", "")
+                                        + ", "
+                                        + address.get("state", "")
+                                        + " "
+                                        + address.get("postal_code", "")
+                                    )
+
+                            st.markdown(
+                                f"[View official NPI record]"
+                                f"(https://npiregistry.cms.hhs.gov/"
+                                f"provider-view/{number})"
+                            )
+
+                else:
+                    st.info("No matching NPI records found.")
+
+            except requests.exceptions.RequestException:
+                st.error(
+                    "Unable to connect to the NPI Registry. "
+                    "Please try again later."
+                )
+
+            except (ValueError, KeyError):
+                st.error("Unable to read registry results. Try again.")
+                
+st.caption(
+    "Data source: CMS NPPES public registry. "
+    "An NPI record does not establish current licensure, "
+    "credentialing or insurance network participation."
+)
+
 
 
